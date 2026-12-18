@@ -794,7 +794,7 @@ void setup() {
 
   Serial.begin(115200);
   delay(600);
-  Serial.println("\\n=== CELO ARCADE ===");
+  Serial.println("\n=== CELO ARCADE ===");
 
   // Show a visible boot screen before filesystem/Wi-Fi/server initialization.
   // This makes startup failures diagnosable instead of leaving a black display.
