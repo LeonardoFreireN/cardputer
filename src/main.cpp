@@ -775,9 +775,9 @@ static void draw_cardputer_status() {
   d.println("CELOARCADE - CARDPUTER");
   d.drawFastHLine(5, 18, 230, TFT_DARKGREY);
   d.setCursor(5, 25);
-  d.printf("Wi-Fi: %s\\n", ap_mode ? "ACCESS POINT" : "CONNECTED");
-  d.printf("SSID: %s\\n", active_ssid.c_str());
-  d.printf("IP: %s\\n", active_ip.c_str());
+  d.printf("Wi-Fi: %s\n", ap_mode ? "ACCESS POINT" : "CONNECTED");
+  d.printf("SSID: %s\n", active_ssid.c_str());
+  d.printf("IP: %s\n", active_ip.c_str());
   d.println();
   d.println("TV/PC: open IP in browser");
   d.println("Phone: /controle");
