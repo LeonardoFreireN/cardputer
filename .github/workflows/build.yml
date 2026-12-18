@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +31,16 @@ jobs:
           path: .pio/build/m5stack-cardputer/firmware.bin
           if-no-files-found: error
           retention-days: 14
+      - name: Publish direct-download firmware release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cardputer-build-${{ github.run_number }}
+          name: Cardputer firmware build ${{ github.run_number }}
+          body: |
+            Firmware compilado automaticamente para M5Stack Cardputer V1.
+            Arquivo: firmware.bin
+            Build: ${{ github.sha }}
+          files: .pio/build/m5stack-cardputer/firmware.bin
+          make_latest: true
+          fail_on_unmatched_files: true
