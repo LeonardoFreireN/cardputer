@@ -785,22 +785,40 @@ static void draw_cardputer_status() {
 }
 
 void setup() {
-  auto cfg = M5.config();
-  M5Cardputer.begin(cfg, true);
+  // Use the Cardputer library's official board configuration.
+  // M5Cardputer.begin() lets M5Unified select the correct display/power setup.
+  M5Cardputer.begin();
   M5Cardputer.Display.setRotation(1);
+  M5Cardputer.Display.setBrightness(255);
   pinMode(PIN_BOOT, INPUT_PULLUP);
 
   Serial.begin(115200);
   delay(600);
-  Serial.println("\n=== CELO ARCADE ===");
+  Serial.println("\\n=== CELO ARCADE ===");
+
+  // Show a visible boot screen before filesystem/Wi-Fi/server initialization.
+  // This makes startup failures diagnosable instead of leaving a black display.
+  M5Cardputer.Display.fillScreen(TFT_BLACK);
+  M5Cardputer.Display.setTextColor(TFT_WHITE, TFT_BLACK);
+  M5Cardputer.Display.setTextSize(1);
+  M5Cardputer.Display.setCursor(8, 12);
+  M5Cardputer.Display.println("CELOARCADE");
+  M5Cardputer.Display.println("CARDPUTER V1");
+  M5Cardputer.Display.println();
+  M5Cardputer.Display.println("Iniciando sistema...");
+  delay(300);
 
   start_fs();
+  M5Cardputer.Display.setCursor(8, 72);
+  M5Cardputer.Display.println("Memoria: OK");
   start_wifi();
   start_server();
   draw_cardputer_status();
 }
 
 void loop() {
+  M5Cardputer.update();
+
   if (restart_pending && millis() >= restart_at_ms) {
     ESP.restart();
   }
