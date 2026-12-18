@@ -1,11 +1,10 @@
 #include <Arduino.h>
-#include <M5Cardputer.h>
 #include <esp_system.h>
 
-// BUILD 8 - diagnostic isolation firmware.
-// It intentionally starts only the display. Wi-Fi, LittleFS and HTTP server
-// are disabled so we can determine whether the reboot loop is in the
-// application services or in the board/display initialization itself.
+// BUILD 9 - bare ESP32-S3 stability test.
+// No M5Cardputer, display, Wi-Fi, filesystem, SD or web server calls.
+// A blank display is expected. The serial log should repeat a heartbeat
+// without rebooting. This isolates MCU/power/flash from the M5 library path.
 
 static const char* reset_reason_name(esp_reset_reason_t reason) {
   switch (reason) {
@@ -23,38 +22,27 @@ static const char* reset_reason_name(esp_reset_reason_t reason) {
   }
 }
 
+uint32_t lastBeat = 0;
+uint32_t counter = 0;
+
 void setup() {
   Serial.begin(115200);
-  delay(1200);
-
-  const esp_reset_reason_t reason = esp_reset_reason();
+  delay(1500);
   Serial.println();
-  Serial.println("=== CELOARCADE CARDPUTER BUILD 8 ===");
-  Serial.printf("[DIAG] Reset reason: %s (%d)\\n", reset_reason_name(reason), (int)reason);
-
-  M5Cardputer.begin();
-  M5Cardputer.Display.setRotation(3);
-  M5Cardputer.Display.setBrightness(255);
-  M5Cardputer.Display.fillScreen(TFT_BLACK);
-  M5Cardputer.Display.setTextColor(TFT_WHITE, TFT_BLACK);
-  M5Cardputer.Display.setTextSize(1);
-  M5Cardputer.Display.setCursor(8, 8);
-  M5Cardputer.Display.println("CELOARCADE");
-  M5Cardputer.Display.println("CARDPUTER V1");
-  M5Cardputer.Display.println("BUILD 8 - DIAGNOSTICO");
-  M5Cardputer.Display.drawFastHLine(8, 42, 224, TFT_DARKGREY);
-  M5Cardputer.Display.setCursor(8, 52);
-  M5Cardputer.Display.printf("Reset: %s", reset_reason_name(reason));
-  M5Cardputer.Display.setCursor(8, 70);
-  M5Cardputer.Display.println("Tela inicializada.");
-  M5Cardputer.Display.println("Teste de estabilidade.");
-  M5Cardputer.Display.println();
-  M5Cardputer.Display.println("Wi-Fi/servidor pausados");
-  M5Cardputer.Display.println("nesta versao de teste.");
-  Serial.println("[DIAG] Display initialized. Services intentionally disabled.");
+  Serial.println("=== CARDPUTER BUILD 9 / BARE MCU TEST ===");
+  const esp_reset_reason_t reason = esp_reset_reason();
+  Serial.printf("Reset reason: %s (%d)\n", reset_reason_name(reason), (int)reason);
+  Serial.println("Display is intentionally OFF for this test.");
+  Serial.println("If this message repeats, the MCU is rebooting.");
+  Serial.println("If counter keeps increasing, basic firmware is stable.");
+  lastBeat = millis();
 }
 
 void loop() {
-  M5Cardputer.update();
-  delay(20);
+  if (millis() - lastBeat >= 1000) {
+    lastBeat = millis();
+    Serial.printf("HEARTBEAT %lu | uptime %lu ms\n",
+                  (unsigned long)++counter, (unsigned long)millis());
+  }
+  delay(10);
 }
