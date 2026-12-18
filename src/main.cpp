@@ -755,7 +755,7 @@ static void start_wifi() {
 }
 
 static void start_fs() {
-  fs_ready = LittleFS.begin(true);
+  fs_ready = LittleFS.begin(false);
   if (fs_ready) {
     if (!LittleFS.exists("/r")) LittleFS.mkdir("/r");
     Serial.printf("[FS] LittleFS pronto: %u / %u bytes usados\n",
@@ -788,7 +788,7 @@ void setup() {
   // Use the Cardputer library's official board configuration.
   // M5Cardputer.begin() lets M5Unified select the correct display/power setup.
   M5Cardputer.begin();
-  M5Cardputer.Display.setRotation(1);
+  M5Cardputer.Display.setRotation(3);
   M5Cardputer.Display.setBrightness(255);
   pinMode(PIN_BOOT, INPUT_PULLUP);
 
@@ -808,11 +808,24 @@ void setup() {
   M5Cardputer.Display.println("Iniciando sistema...");
   delay(300);
 
-  start_fs();
+  Serial.println("[BOOT] Etapa 1: LittleFS");
   M5Cardputer.Display.setCursor(8, 72);
-  M5Cardputer.Display.println("Memoria: OK");
+  M5Cardputer.Display.println("Verificando memoria...");
+  start_fs();
+  Serial.println(fs_ready ? "[BOOT] LittleFS OK" : "[BOOT] LittleFS indisponivel; seguindo sem ROMs");
+  M5Cardputer.Display.println(fs_ready ? "Memoria: OK" : "Memoria: indisponivel");
+  delay(300);
+
+  Serial.println("[BOOT] Etapa 2: Wi-Fi");
+  M5Cardputer.Display.println("Iniciando Wi-Fi...");
   start_wifi();
+  Serial.println("[BOOT] Wi-Fi finalizado");
+  M5Cardputer.Display.println("Wi-Fi: OK");
+
+  Serial.println("[BOOT] Etapa 3: servidor HTTP");
+  M5Cardputer.Display.println("Iniciando servidor...");
   start_server();
+  Serial.println("[BOOT] Servidor finalizado");
   draw_cardputer_status();
 }
 
